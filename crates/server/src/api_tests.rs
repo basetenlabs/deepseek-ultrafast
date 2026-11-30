@@ -8,9 +8,11 @@ async fn raw_completions_preserve_explicit_token_ids_through_admission() {
     let ids = vec![2, 3, 4];
     for prompt in [json!(ids), json!([ids])] {
         let tok = Arc::new(crate::test_support::tokenizer());
+        let vocab = tok.get_vocab(true).values().copied().max().unwrap() as i32 + 1;
         let (jobs, incoming) = std::sync::mpsc::channel();
         let app = Arc::new(App {
             tok,
+            vocab,
             jobs,
             model: "fixture".into(),
             max_seq: 1024,
